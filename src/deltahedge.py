@@ -35,11 +35,15 @@ def delta_hedge_batch(asset_price_process_array, K, r, sigma, no_of_calls, MAX_T
 
     path_length = len(hedge_times)
     no_paths = asset_price_process_array.shape[0]
+    n_sim_steps = asset_price_process_array.shape[1] - 1 # number of steps in the original array, before resampling 
 
     hedge_process_array = np.zeros((no_paths, path_length)) # initialize hedging process; this is the number of stocks bought 
 
     # resample the price array to match the hedging interval 
-    hedge_stride = int(round(hedging_interval / (MAX_TIME / path_length)))
+    # The idea is the rebalance is less frequent than the fine-ness of the simulation (I think this is more realistic)
+    sim_dt = MAX_TIME / n_sim_steps
+    hedge_stride = int(round(hedging_interval / sim_dt))
+    assert abs(hedge_stride * sim_dt - hedging_interval) < 1e-9 # check correct resampling
     price_array_resampled = asset_price_process_array[:,::hedge_stride]
     
 

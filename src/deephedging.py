@@ -236,3 +236,44 @@ class LSTMmodel(nn.Module):
             return hedge[:, :max_hedge_intervals], paths_array_resampled, mask 
         else: 
             return hedge[:, :max_hedge_intervals]     
+
+
+    
+# Save weights so I don't have to wait to retrain every time I restart the kernel!
+def save_hedging_model(model, filepath, extra_metadata=None):
+
+    # Sometimes we use torch.compile for faster models. This appends a prefix _orig_mod to params
+    # which we don't want (based on testing, it will interfere with loading). So we unwrap using getattr
+    # to remove this prefix, if it exists.
+    underlying_model = getattr(model, "_orig_mod", model)
+    torch.save({
+        "state_dict": underlying_model.state_dict(),
+        "constructor_arguments": {
+            "input_size": underlying_model.input_size,
+            "hidden_size": underlying_model.hidden_size,
+            "num_layers": underlying_model.num_layers,
+            "confidence_lvl": underlying_model.alpha_lvl,
+            "cost_rate": underlying_model.cost_rate,
+            "update_interval": underlying_model.dt,
+        },
+        "pnl_dist": model.pnl_dist,
+        "train_data": model.train_data,
+        "STEPS_PER_HEDGE": STEPS, 
+        "extra_metadata": extra_metadata or {},   # can add stuff like epochs, learn_rate, simulator name
+    }, filepath)
+
+
+
+
+# load the saved model
+def load_hedging_model(filepath):
+    checkpoint = torch.load(filepath, map_location="cpu", weights_only=False) # I know that weights_only=False is considered unsafe but 
+    # since we're saving pnl_dist and train_data, this makes things easier downstream so that the kernel doesn't throw a fit
+    # about encountering pandas dataframes when I load. The code is safe, I promise! 
+    assert checkpoint["STEPS_PER_HEDGE"] == STEPS, "WARNING: STEPS_PER_HEDGE changed since this model was trained!"
+    model = LSTMmodel(**checkpoint["constructor_arguments"])    
+    model.load_state_dict(checkpoint["state_dict"])
+    model.train_data = checkpoint["train_data"]
+    model.pnl_dist = checkpoint["pnl_dist"]
+    model.eval()
+    return model
