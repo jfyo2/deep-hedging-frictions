@@ -2,34 +2,37 @@
 
 ## Introduction
 
-A PyTorch implementation of **deep hedging** (Buehler et al., 2019) for a market maker who has sold European call options and rebalances a stock position under proportional transaction costs. We train an LSTM model to minimize the CVaR of terminal hedging P&L, and compare the results to standard Black-Scholes delta hedging under both GBM and Heston asset price path dynamics. 
+A PyTorch implementation of **deep hedging** (Buehler et al., 2019) for a market maker who has sold European call options and rebalances a stock position under proportional transaction costs. We train an LSTM model to minimize the CVaR (conditional value at risk) of terminal hedging P&L, and compare the results to standard Black-Scholes delta hedging under both GBM (Geometric Brownian Motion) and Heston asset price path dynamics. 
 
 The aim is to see if 
 1. A small LSTM can outperform standard delta hedging on Heston paths under transaction costs.
-2. With no frictions on GBM, the learned hedge can recover the Black-Scholes delta.
+2. With no "frictions" (transaction costs) on GBM, the learned hedge can recover the Black-Scholes delta.
 
-AI tool disclosure: Claude Sonnet 5.5 was used to plan the project, fix bugs, standardize conventions, and draft new code in a number of cases. However, completed code, as well as the commentary in main.ipynb, is almost all human-written. Code in sections marked with WIP may be largely AI generated; these are drafts and should not be taken as finalized. 
-
+AI tool disclosure: Claude Sonnet 5.5 was used to plan parts of the project, fix numerical bugs, standardize conventions, and draft new code in a number of cases. However, the completed code is almost entirely human written, and all commentary in main.ipynb is human written with probability 1. 
 
 ## Repository Layout 
 
-The main file in which all results are compiled with commentary is notebooks/main.ipynb. People viewing this project should start there. 
+The main file in which all results are demonstrated with commentary is notebooks/main.ipynb. People viewing this project are suggested to start there. 
 
 ```
 ├── src/
-│   ├── config.py        # global parameters 
-│   ├── gbm.py           # vectorised GBM path generator (Numba)
-│   ├── heston.py        # vectorised Heston path generator (Numba)
-│   ├── pricer.py        # Black-Scholes price and Monte Carlo price calculators 
-│   ├── deltahedge.py    # BS delta, baseline delta-hedge P&L (NumPy), differentiable cash-account P&L (PyTorch)
-│   └── deephedging.py   # CVaR loss, LSTM policy (LSTMmodel), rollout (simulate_process), training (trainModel)
+│   ├── __init__.py                 # empty file to ensure imports work
+│   ├── config.py                   # global parameters 
+│   ├── gbm.py                      # vectorised GBM path generator (Numba)
+│   ├── heston.py                   # vectorised Heston path generator (Numba)
+│   ├── pricer.py                   # Black-Scholes price and Monte Carlo price calculators 
+│   ├── deltahedge.py               # BS delta, baseline delta-hedge P&L (NumPy), differentiable cash-account P&L (PyTorch)
+│   ├── deephedging.py              # CVaR loss, LSTM policy (LSTMmodel), rollout (simulate_process), training (trainModel)
+│   └── diagnosticplots.py          # plotting code to compare delta/deep hedging in zero cost regime
 ├── notebooks/
 │   ├── main.ipynb                  # end-to-end experiments and evaluation
-│   │   main-nocommentary.ipynb     # main notebook with commentary removed 
+│   ├── main-nocommentary.ipynb     # main notebook with commentary removed 
 │   └── bugfix commentary.ipynb     # narrative of bugs found and how they were diagnosed
 ├── LICENSE
 └── README.md
 ```
+
+
 
 ## Getting Started 
 
@@ -89,4 +92,4 @@ for a in (0.75, 0.9, 0.95, 0.99):
 
 ## License
 
-This project is released under the MIT License.
+This project is released under the MIT License. (c) jfyo2 2026. 
